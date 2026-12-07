@@ -1,12 +1,10 @@
 # Changelog
 
-What changed between the released versions of the test streams. The cards themselves (the 70 tests, their timing and
+What changed between the released versions of the test streams. The cards themselves (the original 70 tests, their timing and
 their expected results) are the same in every release unless a version says otherwise, so a result you recorded
 against an earlier release stays comparable.
 
-## Upcoming
-
-Not released yet.
+## v1.3 (2026-12-07)
 
 * **13 new cards (83 in all, 10:13 long)**, added to the original 70, which keep their ids; the
   start time and the test number of a card after an inserted one move. G03 (two separated rows of different colors),
@@ -14,7 +12,7 @@ Not released yet.
   UNSPECIFIED), S07 (the display is enabled 12-18 valid frames after a loss of data), S08 (a valid pair resets the count of
   frames without data), A10b (Flash On over occupied text), A11 (attribute inheritance next to an erased cell and a written
   space), D10 (Text Mode data does not touch the caption), R07b (a PAC moves a roll-up by one row), R10b (a roll-up deeper
-  than its base row allows), R12a (default base row after the only character was erased) R12b (a roll-up resumed after
+  than its base row allows), R12a (default base row after the only character was erased), R12b (a roll-up resumed after
   Text Mode, UNSPECIFIED) and A12 (a background kept across mid-row codes, at the end of series A). The Expected text of A01 and R02 now says that the rows keep their grid rows. The reference model
   holds the display disabled for 15 frames after a loss of data and has a Text Mode memory. A result recorded against v1.2
   stays comparable for the cards that were already there.
