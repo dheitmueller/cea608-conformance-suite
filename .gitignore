@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 *.pyc
 cards.json
+LOCAL-CHANGES.md
