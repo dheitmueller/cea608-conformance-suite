@@ -57,10 +57,10 @@ git tag v1.1
 git push origin v1.1          # the tag push starts the workflow
 ```
 
-The workflow checks out the tag, installs ffmpeg and Python, builds **both formats** (H.264) and the reference slides so the picture
+The workflow checks out the tag, installs ffmpeg and Python, builds **both formats** (H.264, each also as a small MP4) and the reference slides so the picture
 carries the tag, checks that `TESTS.md` matches the committed copy, and creates a GitHub
 Release named after the tag. The release contains only what a user of the streams needs: the two `.ts`
-files, `CEA608-conformance-<tag>-reference.zip` (the reference slides, built by `reference.py`),
+files, the two `.mp4` files, the `-field1.scc` file, `CEA608-conformance-<tag>-reference.zip` (the reference slides, built by `reference.py`),
 `TESTS.md`, `LICENSE-CC-BY-SA-4.0.txt` (the license of the streams and documentation) and `SHA256SUMS`.
 
 The same slides are published to GitHub Pages by a second job in the workflow, so the site always shows the latest
