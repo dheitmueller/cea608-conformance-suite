@@ -245,6 +245,28 @@ def attribute_runs():
     return bad
 
 
+def attribute_turns_off():
+    """6.2: the Foreground Attribute codes (FA, FAU) turn italics and flash off, as the standard mid-row codes do, and set
+    underline from their low bit.  As for the underline, the cell of the code keeps the attributes of the text before it
+    and the change starts with the next character (card A09c).  Returns the number of differences."""
+    bad = 0
+    # row 5: [first cell] a b [bg cell] [FA/FAU cell] c d; each case is (text, (italic, flash) of the code's cell, same of 'c')
+    for text, cell, after in [("{i}ab{bg:r}{FAU}cd", (True, False), (False, False)),
+                              ("{FON}ab{bg:r}{FA}cd", (False, True), (False, False))]:
+        f = Field(0)
+        c = Chan("CC1", f, 1, True)
+        c.popon(1.5, [testplan.R(5, text)])
+        fd = reference.FieldDecoder(f.pairs)
+        fd.run()
+        row = fd.states[1][-1][1][4]
+        got = [(row[4][3], row[4][6]), (row[5][3], row[5][6])]       # italic and flash of the code's cell, then of 'c'
+        if got != [cell, after] or row[5][0] != "c":
+            bad += 1
+            print(f"FA/FAU: {text!r}: model (italic, flash) {got}, intended {[cell, after]}")
+    print(f"FA/FAU turn italics and flash off: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -316,6 +338,7 @@ def main():
     bad += attribute_cell()
     bad += backspace_column_1()
     bad += attribute_runs()
+    bad += attribute_turns_off()
     return 1 if bad else 0
 
 

@@ -304,6 +304,7 @@ class Decoder:
             # code starts with the next character (the standard does not say; card A09c records it)
             self.spacing("attr", fg="k")
             self.style[1] = code == 0x2F
+            self.style[2] = self.style[5] = False          # 6.2: like a standard mid-row code, it turns italics and flash off
 
     def extended(self, first, code):
         if self.col > 1:
