@@ -143,7 +143,9 @@ the same file for both formats and both codecs, because the caption data is the 
 
 What an SCC file cannot carry: **field 2** (CC3 and CC4) is not in it, and frames **without any waveform** (the loss of data cards
 S03 and S04) look the same as null pairs. The even parity data of card S05 is written as it is. Valid null pairs are not written:
-a line of words ends at a null.
+a line of words ends at a null. This matters for **card D09** (a control code, a null, the same code again): the two commands are
+separate commands in the stream (CTA-608-E D.2) and two lines in the file, but a tool that does not read the gap between two
+lines as a null can take them for one redundant pair and act once. Judge such a tool on the stream, not on the SCC file.
 
 ### The MP4 version
 

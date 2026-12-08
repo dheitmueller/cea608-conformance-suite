@@ -12,6 +12,7 @@ same field 1 bytes as the transport streams, at the same times:
     wall clock of the stream to within two frames: a card starts at the same time in the file and in the stream, up
     to that. The word that a decoder processes at a timecode is the pair that the stream carries at that frame.
   * Valid nulls (0x80 0x80) are not written: a run of captions ends at a null and the next run gets a timecode.
+    Card D09 (a code, a null, the same code) is therefore two lines, which a reader may take for a redundant pair.
   * Frames without any waveform (cc_valid 0, the signal loss cards S03 and S04) cannot be represented either; they look
     the same as nulls in the file.  The even parity data of cards S05 and S06 is written as it is (word 0000).
 """
