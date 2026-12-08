@@ -4,7 +4,7 @@ What changed between the released versions of the test streams. The cards themse
 their expected results) are the same in every release unless a version says otherwise, so a result you recorded
 against an earlier release stays comparable.
 
-## v1.3 (2026-12-07)
+## v1.3 (2026-12-08)
 
 * **13 new cards (83 in all, 10:13 long)**, added to the original 70, which keep their ids; the
   start time and the test number of a card after an inserted one move. G03 (two separated rows of different colors),
@@ -27,7 +27,7 @@ against an earlier release stays comparable.
 
 * **MP4 version of each stream** (`build.py --mp4`, H.264 only). A constant-quality encode (CRF 21, about 0.4 Mbps, AAC
   audio) of the same captioned video, roughly a tenth of the size of the 4 Mbps constant-bit-rate transport stream
-  (27 MB against 264 MB for the 720p59 stream). The captions are carried only in the H.264 SEI, as in the transport
+  (27 MB against 264 MB for the 720p59 stream). It is attached to the release. The captions are carried only in the H.264 SEI, as in the transport
   stream: there is no QuickTime `c608`/`c708` track.
 
 * **Cards extended with codes found in another suite's stream.** A byte-level comparison with Rodrigo Madera's CEA-x08
