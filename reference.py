@@ -45,11 +45,25 @@ PAC_ROW = {(PAC_ROW_FIRST[r], PAC_ROW_BASE[r] >= 0x60): r for r in PAC_ROW_FIRST
 DEFAULT_STYLE = ("w", False, False, "k", "o", False)       # fg, underline, italic, bg, alpha, flash
 
 
+class Row(list):
+    """One row of 32 cells (None = empty).  `starts` holds the columns (0-based) where a run of attributes begins: the cell
+    written after a PAC or with nothing to its left, and every cell of a mid-row code.  CTA-608-E C.7 needs it: a character
+    that overwrites such a cell passes its attributes to the characters of the run to its right."""
+
+    def __init__(self):
+        super().__init__([None] * COLS)
+        self.starts = set()
+
+    def clear(self, col):
+        self[col] = None
+        self.starts.discard(col)
+
+
 class Memory:
     """A 15 x 32 caption memory plus the order in which rows were started (for the four-row limit)."""
 
     def __init__(self):
-        self.grid = [[None] * COLS for _ in range(ROWS)]
+        self.grid = [Row() for _ in range(ROWS)]
         self.seq = {}
         self.counter = 0
 
@@ -65,7 +79,7 @@ class Memory:
             used = [r for r in range(1, ROWS + 1) if self.row_used(r) and r != row]
             if len(used) >= 4:
                 oldest = min(used, key=lambda r: self.seq.get(r, 0))
-                self.grid[oldest - 1] = [None] * COLS
+                self.grid[oldest - 1] = Row()
             self.counter += 1
             self.seq[row] = self.counter
 
@@ -108,23 +122,47 @@ class Decoder:
         self.hidden.erase()
         self.mark()
 
-    def put(self, ch, al=None):
+    def put(self, ch, al=None, kind="char"):
+        """Write one cell.  kind: "char" (a displayable character), "spacing" (a mid-row code or FON) or "attr" (a Background or
+        Foreground Attribute code: its space replaces the cell before it, 6.2)."""
         mem = self.target
         row = self.cur_row()
         if self.mode not in ("roll", "text"):
             mem.touch(row)
-        if self.inherit and self.col > 1 and mem.grid[row - 1][self.col - 2]:      # C.7
-            c = mem.grid[row - 1][self.col - 2]
-            self.style = [c[1], c[2], c[3], c[4], c[5], c[6]]
+        cells = mem.grid[row - 1]
+        i = self.col - 1
+        left = cells[i - 1] if i > 0 else None
+        if self.inherit and left and kind == "char":                                      # C.7
+            self.style = [left[1], left[2], left[3], left[4], left[5], left[6]]
         self.inherit = False
         fg, ul, it, bg, pen_al, fl = self.style
-        mem.grid[row - 1][self.col - 1] = (ch, fg, ul, it, bg, al or pen_al, fl)      # al: this cell only
+        old, old_start = cells[i], i in cells.starts
+        cells[i] = (ch, fg, ul, it, bg, al or pen_al, fl)      # al: this cell only
+        if kind == "char":
+            start = not left                         # nothing to the left: the PAC (or the default) gave the attributes
+        elif kind == "spacing":
+            start = True
+        else:
+            start = old_start if old else True
+        if start:
+            cells.starts.add(i)
+        else:
+            cells.starts.discard(i)
+        if old and old_start and kind != "attr":
+            # C.7: a character that overwrites a PAC or a mid-row code gives its attributes to the characters of the run to
+            # its right (until the next run starts), a whole row can change.  Not applied to an attribute code: 6.2 does not
+            # say which attributes its space has, see ambiguities in the notes (repro attr-run-pac-bg).
+            for j in range(i + 1, COLS):
+                c = cells[j]
+                if not c or j in cells.starts:
+                    break
+                cells[j] = (c[0], fg, ul, it, c[4], c[5], fl)
         if self.col < COLS:
             self.col += 1
         if mem is self.shown:
             self.mark()
 
-    def spacing(self, **change):
+    def spacing(self, kind="spacing", **change):
         """Mid-row codes, FON and the background/foreground attribute codes occupy one cell, shown as a space.
         They set explicit attributes, so the C.7 rule that a character takes the attributes of its left neighbour
         and ignores those of the PAC does not apply to them: they end the PAC's inheritance."""
@@ -132,7 +170,7 @@ class Decoder:
         names = ("fg", "ul", "it", "bg", "al", "fl")
         for k, v in change.items():
             self.style[names.index(k)] = v
-        self.put(" ")
+        self.put(" ", kind=kind)
 
     # -- commands
     def pac(self, row, code):
@@ -160,7 +198,7 @@ class Decoder:
             top, bot = self.base - self.depth + 1, self.base
             rows = [self.shown.grid[r - 1] for r in range(top, bot + 1)]
             for r in range(top, bot + 1):
-                self.shown.grid[r - 1] = [None] * COLS
+                self.shown.grid[r - 1] = Row()
             for i, cells in enumerate(rows):
                 self.shown.grid[base - self.depth + i] = cells
             self.base = base
@@ -176,14 +214,14 @@ class Decoder:
             mem = self.target
             row = self.cur_row()
             if mem.grid[row - 1][self.col - 1]:
-                mem.grid[row - 1][self.col - 1] = None
+                mem.grid[row - 1].clear(self.col - 1)
                 if mem is self.shown:
                     self.mark()
         elif code == 0x24:                                 # DER
             mem = self.target
             row = self.cur_row()
             for c in range(self.col - 1, COLS):
-                mem.grid[row - 1][c] = None
+                mem.grid[row - 1].clear(c)
             if mem is self.shown:
                 self.mark()
         elif code in (0x25, 0x26, 0x27):                   # RU2-4
@@ -205,7 +243,7 @@ class Decoder:
                 self.set_base(max(self.base, depth))       # C.4: a deeper window needs a lower base row, the rows follow
             if self.mode == "roll" and depth < self.depth:
                 for r in range(1, self.base - depth + 1):
-                    self.shown.grid[r - 1] = [None] * COLS
+                    self.shown.grid[r - 1] = Row()
                 self.mark()
             self.depth = depth
             self.base = max(self.base, depth)
@@ -229,7 +267,7 @@ class Decoder:
                 top = self.base - self.depth + 1
                 for r in range(top, self.base):
                     self.shown.grid[r - 1] = self.shown.grid[r]
-                self.shown.grid[self.base - 1] = [None] * COLS
+                self.shown.grid[self.base - 1] = Row()
                 self.col = 1
                 self.style = list(DEFAULT_STYLE)
                 self.inherit = False
@@ -253,18 +291,18 @@ class Decoder:
         i = (code - 0x20) // 2
         if self.col > 1:
             self.col -= 1                                  # 6.2: the code carries an automatic backspace
-        self.spacing(bg=BG_COLORS[i], al="s" if code & 1 else "o")
+        self.spacing("attr", bg=BG_COLORS[i], al="s" if code & 1 else "o")
 
     def attribute(self, code):                             # 0x17 0x2D BT, 0x2E FA, 0x2F FAU
         if self.col > 1:
             self.col -= 1
         if code == 0x2D:
-            self.spacing(al="t")
+            self.spacing("attr", al="t")
         else:
             # 6.2: a standard decoder ignores the code and shows the space with the attributes of the text before it, and
             # the formatting has to be the same on all decoders: the cell keeps the underline it had and the underline of the
             # code starts with the next character (the standard does not say; card A09c records it)
-            self.spacing(fg="k")
+            self.spacing("attr", fg="k")
             self.style[1] = code == 0x2F
 
     def extended(self, first, code):

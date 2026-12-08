@@ -218,6 +218,33 @@ def backspace_column_1():
     return bad
 
 
+def attribute_runs():
+    """CTA-608-E C.7 (printed p.73): when a character overwrites a PAC or a mid-row code and characters already sit to its
+    right, they take its attributes, up to the next mid-row code (found by a random-stream comparison of a decoder with this
+    model).  A character that overwrites a cell inside a run changes only that cell.  Returns the number of differences."""
+    f = Field(0)
+    c = Chan("CC1", f, 1, True)
+    c.popon(1.5, [testplan.R(3, "Rf", col=9), testplan.R(3, "eqhel8kDe", color="g"),     # a PAC overwritten
+                  testplan.R(5, "a{y}bc"), testplan.R(5, "{TO1}X"),                                   # a mid-row code overwritten
+                  testplan.R(7, "ab{y}cd"), testplan.R(7, "Z", color="g"),                            # the run ends at the next code
+                  testplan.R(9, "abcd"), testplan.R(9, "{TO1}{TO1}Y", color="g")])                    # inside a run: one cell
+    fd = reference.FieldDecoder(f.pairs)
+    fd.run()
+    snap = fd.states[1][-1][1]
+    bad = 0
+    want = {3: [(c_, "g") for c_ in "eqhel8kDef"],
+            5: [("a", "w"), ("X", "w"), ("b", "w"), ("c", "w")],
+            7: [("Z", "g"), ("b", "g"), (" ", "y"), ("c", "y"), ("d", "y")],
+            9: [("a", "w"), ("b", "w"), ("Y", "w"), ("d", "w")]}
+    for row, cells_ in want.items():
+        got = [(x[0], x[1]) if x else None for x in snap[row - 1][:len(cells_)]]
+        if got != cells_:
+            bad += 1
+            print(f"attribute runs: row {row}: model {got}, intended {cells_}")
+    print(f"attribute runs: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -288,6 +315,7 @@ def main():
     bad += background_across_midrow()
     bad += attribute_cell()
     bad += backspace_column_1()
+    bad += attribute_runs()
     return 1 if bad else 0
 
 
