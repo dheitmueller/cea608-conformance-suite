@@ -197,6 +197,27 @@ def attribute_cell():
     return bad
 
 
+def backspace_column_1():
+    """CTA-608-E C.13 and B.12: a Backspace received with the cursor in column 1 is ignored, so it does not erase the
+    character in column 1 (found by a random-stream comparison of a decoder against this model).  Returns the number of
+    differences."""
+    f = Field(0)
+    c = Chan("CC1", f, 1, True)
+    c.popon(1.5, [testplan.R(5, "cfW"), testplan.R(5, "{BS}"), testplan.R(7, "{BS}ab")])
+    fd = reference.FieldDecoder(f.pairs)
+    fd.run()
+    snap = fd.states[1][-1][1]
+    bad = 0
+    # row 5: the PAC goes back to column 1 and the BS does nothing; row 7: the BS comes before any character
+    for row, want in [(5, "cfW"), (7, "ab")]:
+        got = "".join(x[0] if x else " " for x in snap[row - 1]).rstrip()
+        if got != want:
+            bad += 1
+            print(f"BS in column 1: row {row}: model {got!r}, intended {want!r}")
+    print(f"BS in column 1: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -266,6 +287,7 @@ def main():
     bad += midrow_after_pac()
     bad += background_across_midrow()
     bad += attribute_cell()
+    bad += backspace_column_1()
     return 1 if bad else 0
 
 

@@ -170,8 +170,9 @@ class Decoder:
         if code == 0x20:                                   # RCL
             self.mode = "pop"
         elif code == 0x21:                                 # BS
-            if self.col > 1:
-                self.col -= 1
+            if self.col == 1:
+                return                                     # C.13, B.12: a BS in column 1 is ignored
+            self.col -= 1
             mem = self.target
             row = self.cur_row()
             if mem.grid[row - 1][self.col - 1]:
