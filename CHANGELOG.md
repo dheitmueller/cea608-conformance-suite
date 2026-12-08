@@ -17,10 +17,11 @@ against an earlier release stays comparable.
   holds the display disabled for 15 frames after a loss of data and has a Text Mode memory. A result recorded against v1.2
   stays comparable for the cards that were already there.
 
-* **Two corrections to the reference model** (`reference.py`), found by comparing a decoder with it on random caption streams.
+* **Three corrections to the reference model** (`reference.py`). The first two were found by comparing a decoder with it on random caption streams, the third by
+  checking the model against 6.2.
   A Backspace in column 1 is ignored (CTA-608-E C.13, B.12); it used to erase the character in column 1. A character that
   overwrites a PAC or a mid-row code gives its attributes to the run of characters on its right (C.7); the model used to keep
-  the attributes per cell. No card exercises either case, so the reference slides and every expectation are unchanged.
+  the attributes per cell. The Foreground Attribute codes (FA, FAU) turn italics and flash off (6.2). No card exercises these cases, so the reference slides and every expectation are unchanged.
 
 * **SCC file of the caption data** (`build.py --scc`, or `--scc-only` for just the file). The field 1 caption data of the
   streams (CC1 and CC2) as an SCC file with drop-frame timecode, attached to the release as `*-field1.scc`: the same bytes
