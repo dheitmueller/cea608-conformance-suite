@@ -908,21 +908,21 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 *Starts 06:04.00, lasts 7 s, channels: CC1, CC3*
 
-**Purpose.** Text Mode interrupts a displayed roll-up without erasing it (card D10). Whether a roll-up command after it starts again on row 15 or goes on at the base row of the roll-up that is still displayed is not stated; C.15 says row 15 applies when no roll-up is displayed, and one is. This card records the choice: here the roll-up goes on at its base row (the old row moves up to row 7).
+**Purpose.** Text Mode interrupts a displayed roll-up without erasing it (card D10). CTA-608-E does not say whether a roll-up command after it starts again on row 15 or goes on at the base row of the roll-up that is still displayed (C.15 says row 15 applies when no roll-up is displayed, and one is). The FCC rule does: when the reception of data is interrupted by the other data channel or Text Mode, the display resumes from the same cursor position if a roll-up command is received and no PAC moves the cursor. So the roll-up goes on at its base row (the old row moves up to row 7).
 
 **Test.** RU3 on base row 8 with a character, RTD, text, RU3, CR, text.
 
-**Expected.** the roll-up goes on at its base row: 'Resumed' is on row 8 and the old row on row 7 (the standard is silent)
+**Expected.** the roll-up goes on at its base row: 'Resumed' is on row 8 and the old row on row 7
 
 **References.**
 
-* 608-E C.15 and 7.4 do not say where a roll-up resumes after Text Mode - `UNSPECIFIED`
+* 47 CFR 15.119(f)(1)(ix) (2005) - `REGULATORY`
 
 ### R10 - Roll-up depth change RU3 to RU2
 
 *Starts 06:11.00, lasts 13 s, channels: CC1, CC3*
 
-**Purpose.** Informational: reducing depth mid-caption. Neither document states the exact result; this card records renderer behavior (most keep the last two rows).
+**Purpose.** Reducing the depth mid-caption. CTA-608-E Annex C does not state the result. The FCC rule does: the window changes size at once, the display of the top row is turned off, and a row that is turned off is also erased from memory. A decoder that keeps all three rows after the final CR is wrong. The card cannot tell a decoder that trims at once from one that trims at the next CR, because the CR follows the depth change immediately.
 
 **Test.** RU3 rows, then RU2 + CR.
 
@@ -930,7 +930,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **References.**
 
-* 608-E Annex C silent on resulting display - `UNSPECIFIED`
+* 47 CFR 15.119(f)(1)(iv) (2005) - `REGULATORY`
 
 ### R10b - Roll-up deeper than its base row allows
 

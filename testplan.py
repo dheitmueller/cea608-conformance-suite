@@ -606,12 +606,14 @@ def r12a(c, t0):
 
 
 @seg("R12b", "Roll-up resumed after Text Mode", "RU3 on base row 8 with a character, RTD, text, RU3, CR, text",
-     "the roll-up goes on at its base row: 'Resumed' is on row 8 and the old row on row 7 (the standard is silent)", 7.0,
-     [("608-E C.15 and 7.4 do not say where a roll-up resumes after Text Mode", UNSPEC)],
-     "Text Mode interrupts a displayed roll-up without erasing it (card D10). Whether a roll-up command after it starts "
-     "again on row 15 or goes on at the base row of the roll-up that is still displayed is not stated; C.15 says row 15 "
-     "applies when no roll-up is displayed, and one is. This card records the choice: here the roll-up goes on at its "
-     "base row (the old row moves up to row 7).")
+     "the roll-up goes on at its base row: 'Resumed' is on row 8 and the old row on row 7", 7.0,
+     [("47 CFR 15.119(f)(1)(ix) (2005)", REG)],
+     "Text Mode interrupts a displayed roll-up without erasing it (card D10). CTA-608-E does not say whether a roll-up "
+     "command after it starts again on row 15 or goes on at the base row of the roll-up that is still displayed "
+     "(C.15 says row 15 applies when no roll-up is displayed, and one is). The FCC rule does: when the reception of data "
+     "is interrupted by the other data channel or Text Mode, the display resumes from the same cursor position if a "
+     "roll-up command is received and no PAC moves the cursor. So the roll-up goes on at its base row (the old row "
+     "moves up to row 7).")
 def r12b(c, t0):
     c.at(t0)
     c.put(c.EDM() + c.RU(3) + c.pac(8) + c.tokens("Before text mode"))
@@ -624,9 +626,11 @@ def r12b(c, t0):
 
 @seg("R10", "Roll-up depth change RU3 to RU2", "RU3 rows, then RU2 + CR",
      "final: two rows 'the caption has been' / 'displayed, like this.'", 13.0,
-     [("608-E Annex C silent on resulting display", UNSPEC)],
-     "Informational: reducing depth mid-caption. Neither document states the exact result; this card "
-     "records renderer behavior (most keep the last two rows).")
+     [("47 CFR 15.119(f)(1)(iv) (2005)", REG)],
+     "Reducing the depth mid-caption. CTA-608-E Annex C does not state the result. The FCC rule does: the window changes "
+     "size at once, the display of the top row is turned off, and a row that is turned off is also erased from memory. "
+     "A decoder that keeps all three rows after the final CR is wrong. The card cannot tell a decoder that trims at once "
+     "from one that trims at the next CR, because the CR follows the depth change immediately.")
 def r10(c, t0):
     rollup(c, t0, 3, 15, ["A roll-up caption's depth", "can be decreased after", "the caption has been"], step=1.5)
     c.at(t0 + 5.0)

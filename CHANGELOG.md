@@ -4,6 +4,16 @@ What changed between the released versions of the test streams. The cards themse
 their expected results) are the same in every release unless a version says otherwise, so a result you recorded
 against an earlier release stays comparable.
 
+## Upcoming
+
+Not released yet.
+
+* The reference model keeps the foreground color on an italics mid-row code (it set white). 47 CFR 15.119(h)(1): the italics
+  code must follow the color assignment. No card had italics after a colored code, so no expected result changes.
+* Cards R12b and R10 now cite the FCC rule (47 CFR 15.119(f)(1)(ix) and (f)(1)(iv), 2005 text) instead of saying that the
+  standard is silent. Their tests and expected results are unchanged; only the reference line and its level (REGULATORY,
+  was UNSPECIFIED) differ.
+
 ## v1.3 (2026-12-08)
 
 * **13 new cards (83 in all, 10:13 long)**, added to the original 70, which keep their ids; the
