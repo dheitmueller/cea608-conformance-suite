@@ -267,6 +267,26 @@ def attribute_turns_off():
     return bad
 
 
+def italics_keeps_color():
+    """FCC 47 CFR 15.119(h)(1): the italics mid-row code must follow the color assignment, so it keeps the color; a color
+    code turns italics off.  Returns the number of differences."""
+    bad = 0
+    # row 5: [yellow cell] [italics cell] a [green cell] b: (color, italic) of a and of b
+    f = Field(0)
+    c = Chan("CC1", f, 1, True)
+    c.popon(1.5, [testplan.R(5, "{y}{i}a{g}b")])
+    fd = reference.FieldDecoder(f.pairs)
+    fd.run()
+    row = fd.states[1][-1][1][4]
+    got = [(row[2][1], row[2][3]), (row[4][1], row[4][3])]
+    want = [("y", True), ("g", False)]
+    if got != want or row[2][0] != "a" or row[4][0] != "b":
+        bad += 1
+        print(f"italics: model (color, italic) {got}, intended {want}")
+    print(f"italics mid-row code keeps the color: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -339,6 +359,7 @@ def main():
     bad += backspace_column_1()
     bad += attribute_runs()
     bad += attribute_turns_off()
+    bad += italics_keeps_color()
     return 1 if bad else 0
 
 

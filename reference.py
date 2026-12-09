@@ -282,8 +282,8 @@ class Decoder:
             self.mark()
 
     def midrow(self, code):
-        if code >= 0x2E:
-            self.spacing(fg="w", it=True, ul=bool(code & 1), fl=False)
+        if code >= 0x2E:                                   # FCC 15.119(h)(1): italics keeps the colour set before it
+            self.spacing(it=True, ul=bool(code & 1), fl=False)
         else:
             self.spacing(fg=COLORS[(code - 0x20) // 2], it=False, ul=bool(code & 1), fl=False)
 
