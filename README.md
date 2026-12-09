@@ -183,7 +183,8 @@ suite: the expected results are the author's reading of those documents.
 
 ## License
 
-* The **test streams** (the `.ts` files), this documentation, `TESTS.md` and the images are licensed
+* The **test streams** in every form they are published (the `.ts` transport streams, the `.mp4` files and the
+  `-field1.scc` caption file), the reference slides, this documentation, `TESTS.md` and the images are licensed
   under **Creative Commons Attribution-ShareAlike 4.0** (CC BY-SA 4.0): you may redistribute them, with
   attribution, under the same license. The full text is in [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt).
 * The **source code** that generates the streams (`build.py`, `cea608.py`, `testplan.py` and the GitHub workflow)
