@@ -93,6 +93,7 @@ class Decoder:
     def __init__(self):
         self.shown, self.hidden = Memory(), Memory()
         self.mode = None                 # 'pop', 'paint', 'roll'
+        self.shown_roll = False          # the displayed memory holds a roll-up caption (RCL and RDC do not change that)
         self.depth, self.base = 2, ROWS
         self.row, self.col = ROWS, 1
         self.style = list(DEFAULT_STYLE)
@@ -127,6 +128,8 @@ class Decoder:
         Foreground Attribute code: its space replaces the cell before it, 6.2)."""
         mem = self.target
         row = self.cur_row()
+        if mem is self.shown and self.mode != "roll":
+            self.shown_roll = False                        # painted text: no longer only a roll-up caption
         if self.mode not in ("roll", "text"):
             mem.touch(row)
         cells = mem.grid[row - 1]
@@ -227,6 +230,10 @@ class Decoder:
         elif code in (0x25, 0x26, 0x27):                   # RU2-4
             if self.mode == "text" and self.before_text == "roll":
                 self.mode = "roll"                         # RTD interrupted a roll-up: this resumes it (spec silent)
+            elif self.mode in ("pop", "paint") and self.shown_roll and any(any(r) for r in self.shown.grid):
+                # FCC 15.119(f)(1)(x): RCL and RDC do not affect a displayed roll-up, so RU after one of them is RU with a
+                # roll-up on screen: the rows and the base row stay, only the non-displayed memory is erased.
+                self.mode = "roll"
             if self.mode != "roll":
                 self.erase_all()                           # C.10: roll-up erases both memories
                 self.base, self.col = ROWS, 1
@@ -248,6 +255,7 @@ class Decoder:
             self.depth = depth
             self.base = max(self.base, depth)
             self.mode = "roll"
+            self.shown_roll = True
         elif code == 0x29:                                 # RDC
             self.mode = "paint"
         elif code == 0x28:                                 # FON
@@ -278,6 +286,7 @@ class Decoder:
             self.hidden.erase()
         elif code == 0x2F:                                 # EOC
             self.shown, self.hidden = self.hidden, self.shown
+            self.shown_roll = False
             self.mode = "pop"
             self.mark()
 

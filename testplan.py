@@ -806,6 +806,27 @@ def d09(c, t0):
     c.put(c.tokens("H"))
 
 
+@seg("D11", "RU after RCL keeps a displayed roll-up", "roll-up shown, RCL + hidden load, RU2, CR, text, EOC",
+     "rows 14-15 'Roll-up row 1/2' stay through RCL and RU2; at +6.5 s 'Row 3 after RU2' joins on row 15 and row 1 rolls "
+     "off; EOC at +9 s blanks the screen (the hidden text was erased and never shows)", 12.0,
+     [("47 CFR 15.119(f)(1)(x) (2005)", REG), E("C.10", 74, REG)],
+     "RCL does not affect a displayed roll-up, so the displayed memory still holds a roll-up caption when the next RU "
+     "arrives, and RU then erases only the non-displayed memory (where the pop-on text was loaded), as it does when the "
+     "previous command was another RU. A decoder that goes by the last style selected treats the RU as a switch from "
+     "pop-on and erases the roll-up rows on screen too. The final EOC swaps in the erased memory: if the hidden text "
+     "shows up, RU did not erase it.")
+def d11(c, t0):
+    rollup(c, t0, 2, 15, ["Roll-up row 1", "Roll-up row 2"], step=1.0)
+    c.at(t0 + 3.0)
+    c.put(c.RCL() + c.ENM() + c.pac(12) + c.tokens("Hidden: must never show"), pace=3)
+    c.at(t0 + 5.5)
+    c.put(c.RU(2))
+    c.at(t0 + 6.5)
+    c.put(c.CR() + c.pac(15) + c.tokens("Row 3 after RU2"), pace=3)
+    c.at(t0 + 9.0)
+    c.put(c.EOC())
+
+
 # ================================================================ SIGNAL / TIMING
 group("Signal, timing and channels")
 

@@ -13,6 +13,10 @@ Not released yet.
 * Cards R12b and R10 now cite the FCC rule (47 CFR 15.119(f)(1)(ix) and (f)(1)(iv), 2005 text) instead of saying that the
   standard is silent. Their tests and expected results are unchanged; only the reference line and its level (REGULATORY,
   was UNSPECIFIED) differ.
+* New card D11 (RU after RCL keeps a displayed roll-up), 47 CFR 15.119(f)(1)(x). The reference model erased the roll-up rows
+  on screen when an RU followed an RCL or RDC; the FCC rule says those commands do not affect a roll-up display, so only the
+  non-displayed memory is erased. The existing cards are unchanged, but every card after D11 starts 12 s later and the
+  stream is 12 s longer (84 cards).
 
 ## v1.3 (2026-12-08)
 

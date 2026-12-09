@@ -287,6 +287,26 @@ def italics_keeps_color():
     return bad
 
 
+def rollup_survives_rcl():
+    """FCC 47 CFR 15.119(f)(1)(x): RCL does not affect a displayed roll-up, so RU after RCL keeps the roll-up rows and
+    erases only the non-displayed memory (card D11).  Returns the number of differences."""
+    bad = 0
+    f = Field(0)
+    c = Chan("CC1", f, 1, True)
+    seg = next(x for x in testplan.SEGMENTS if x.id == "D11")
+    seg.fn(c, 1.0)
+    fd = reference.FieldDecoder(f.pairs)
+    fd.run()
+    texts = [row_texts(snap) for _, snap in fd.states[1]]
+    want = {14: "Roll-up row 2", 15: "Row 3 after RU2"}      # just before the EOC; old row 1 has rolled off
+    shown = [t for t in texts if t][-1]
+    if shown != want or texts[-1] != {}:
+        bad += 1
+        print(f"D11: model shows {shown} before the EOC and {texts[-1]} after; intended {want} and blank")
+    print(f"RU after RCL keeps the roll-up: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -360,6 +380,7 @@ def main():
     bad += attribute_runs()
     bad += attribute_turns_off()
     bad += italics_keeps_color()
+    bad += rollup_survives_rcl()
     return 1 if bad else 0
 
 
