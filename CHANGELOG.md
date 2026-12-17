@@ -8,6 +8,10 @@ against an earlier release stays comparable.
 
 Not released yet.
 
+* The reference model no longer treats a transparent space written on an empty cell as paint-on text: the RU that follows
+  RDC and such a gap keeps a displayed roll-up, as it does after RDC alone (D11). It had erased the roll-up rows on screen.
+  No card of the basic stream changes (the states of every card are the same before and after).
+
 * The reference model keeps the foreground color on an italics mid-row code (it set white). 47 CFR 15.119(h)(1): the italics
   code must follow the color assignment. No card had italics after a colored code, so no expected result changes.
 * Cards R12b and R10 now cite the FCC rule (47 CFR 15.119(f)(1)(ix) and (f)(1)(iv), 2005 text) instead of saying that the

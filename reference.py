@@ -123,12 +123,15 @@ class Decoder:
         self.hidden.erase()
         self.mark()
 
-    def put(self, ch, al=None, kind="char"):
+    def put(self, ch, al=None, kind="char", gap=False):
         """Write one cell.  kind: "char" (a displayable character), "spacing" (a mid-row code or FON) or "attr" (a Background or
-        Foreground Attribute code: its space replaces the cell before it, 6.2)."""
+        Foreground Attribute code: its space replaces the cell before it, 6.2).  gap: a transparent space."""
         mem = self.target
         row = self.cur_row()
-        if mem is self.shown and self.mode != "roll":
+        # A transparent space on an empty cell paints no text: it does not turn the displayed roll-up into a paint-on caption,
+        # so a later RU keeps it.  One that overwrites a cell erases what was there.
+        paints = not (gap and not mem.grid[row - 1][self.col - 1])
+        if mem is self.shown and self.mode != "roll" and paints:
             self.shown_roll = False                        # painted text: no longer only a roll-up caption
         if self.mode not in ("roll", "text"):
             mem.touch(row)
@@ -401,7 +404,7 @@ class FieldDecoder:
         elif lo == 1 and 0x30 <= b <= 0x3F:
             self.cur = ch
             if b == 0x39:                                    # transparent space: a cell with no background box
-                d.put(" ", al="t")
+                d.put(" ", al="t", gap=True)
             else:
                 d.put(SPECIAL[b - 0x30])
         elif lo == 0 and 0x20 <= b <= 0x2F:

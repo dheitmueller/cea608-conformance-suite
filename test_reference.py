@@ -307,6 +307,36 @@ def rollup_survives_rcl():
     return bad
 
 
+def rollup_survives_gap():
+    """A transparent space written on an empty cell paints no text, so the RU after RDC and such a gap keeps the displayed
+    roll-up (card T03.2); the same gap written over a character erases it and is painted text.  Returns the number of
+    differences."""
+    bad = 0
+    for over, want in ((False, "ROLL"), (True, None)):
+        f = Field(0)
+        c = Chan("CC1", f, 1, True)
+        c.at(0.5)
+        c.put(c.EDM() + c.RU(2) + c.CR() + c.pac(15) + c.tokens("ROLL"))
+        c.at(1.5)
+        # the gap goes on row 15 itself when it must overwrite a character (RDC does not move the displayed rows)
+        c.put(c.RDC() + (c.pac(15) + c.tokens("{s:39}") if over else c.pac(11) + c.tokens("{s:39}")))
+        c.at(2.5)
+        c.put(c.RU(2))
+        fd = reference.FieldDecoder(f.pairs)
+        fd.run()
+        got = row_texts(fd.states[1][-1][1]).get(15)
+        if over:
+            got = None if got == "ROLL" else got                # painted text: the RU erases the whole displayed memory
+            if row_texts(fd.states[1][-1][1]).get(15) == "ROLL":
+                bad += 1
+                print("gap over a character: model kept the roll-up, intended the RU to erase it")
+        elif got != want:
+            bad += 1
+            print(f"gap on an empty row: model shows {got!r} on row 15 after the RU, intended {want!r}")
+    print(f"A gap on an empty cell is not paint-on text: {bad} differ")
+    return bad
+
+
 def row_texts(snap):
     out = {}
     for r, row in enumerate(snap):
@@ -381,6 +411,7 @@ def main():
     bad += attribute_turns_off()
     bad += italics_keeps_color()
     bad += rollup_survives_rcl()
+    bad += rollup_survives_gap()
     return 1 if bad else 0
 
 
