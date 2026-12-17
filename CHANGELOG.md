@@ -8,6 +8,14 @@ against an earlier release stays comparable.
 
 Not released yet.
 
+* **A detailed stream** (`build.py --detailed`, files named `...-detailed...`, cards in `TESTS-detailed.md`): every card of the
+  basic stream plus 24 cards that look for edge cases the basic cards do not reach, about four minutes longer. E01-E12 put
+  the codes that move or fill the cursor at columns 1, 2, 31 and 32 in pop-on, paint-on and roll-up style; T01-T06 send a
+  command while each caption style is displayed or while a caption is loaded and not shown; L01-L06 lose data (C.21) while
+  something is loaded, rolling, painted or flashing. The basic stream is unchanged (same caption data, same `TESTS.md`).
+  Each detailed card carries expected rows and text for `test_detailed.py`, which found the reference model defect in the
+  next entry (card T03.2).
+
 * The reference model no longer treats a transparent space written on an empty cell as paint-on text: the RU that follows
   RDC and such a gap keeps a displayed roll-up, as it does after RDC alone (D11). It had erased the roll-up rows on screen.
   No card of the basic stream changes (the states of every card are the same before and after).

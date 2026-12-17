@@ -30,26 +30,42 @@ def A(sec, page, level=R10A):
 
 
 class Segment:
-    def __init__(self, id, title, detail, expect, dur, refs, purpose, fn, chans, flashes, group, shown=None, variants=None):
+    def __init__(self, id, title, detail, expect, dur, refs, purpose, fn, chans, flashes, group, shown=None, variants=None,
+                 detailed=False, checks=None):
         self.id, self.title, self.detail, self.expect, self.dur = id, title, detail, expect, dur
         self.refs, self.purpose, self.fn, self.chans = refs, purpose, fn, chans
         self.flashes, self.group, self.shown = flashes, group, shown
         self.variants = variants or {}       # {format: {field: override}} - see apply_format()
+        self.detailed = detailed             # a card of the detailed stream only (testplan_detailed.py)
+        self.checks = checks or []           # [(seconds after the start of the card, {row: [(col, text[, attrs])]})]
         self.base = None
 
 
+# SEGMENTS is the list of the cards of the stream being built; ALL_SEGMENTS has every card of both streams in the order
+# they were defined.  set_stream() changes SEGMENTS in place, so the modules that imported it see the change.
+ALL_SEGMENTS = []
 SEGMENTS = []
 _GROUP = [""]
+_DETAILED = [False]
+STREAMS = ("basic", "detailed")
+
+
+def set_stream(name):
+    """Select the stream: "basic" (the published 83 cards) or "detailed" (those cards plus the cards that look for edge
+    cases and interactions, defined in testplan_detailed.py)."""
+    if name not in STREAMS:
+        raise ValueError(f"unknown stream {name!r}")
+    SEGMENTS[:] = [s for s in ALL_SEGMENTS if name == "detailed" or not s.detailed]
 
 
 def group(name):
     _GROUP[0] = name
 
 
-def seg(id, title, detail, expect, dur, refs, purpose, chans="13", flashes=(), shown=None, variants=None):
+def seg(id, title, detail, expect, dur, refs, purpose, chans="13", flashes=(), shown=None, variants=None, checks=None):
     def deco(fn):
-        SEGMENTS.append(Segment(id, title, detail, expect, dur, refs, purpose, fn, chans,
-                                flashes, _GROUP[0], shown, variants))
+        ALL_SEGMENTS.append(Segment(id, title, detail, expect, dur, refs, purpose, fn, chans,
+                                    flashes, _GROUP[0], shown, variants, _DETAILED[0], checks))
         return fn
     return deco
 
@@ -986,9 +1002,18 @@ def h02(c, t0):
     clear(c, t0 + 6.0)
 
 
+# The cards of the detailed stream (defined in their own module, which uses seg() and group() above) go before the last card.
+_last_group = _GROUP[0]
+import testplan_detailed  # noqa: E402,F401
+group(_last_group)
+
+
 @seg("Z99", "End of test", "end of stream", "centered end message, then blank", 5.0, [],
      "Marks the end of the stream and clears the screen.")
 def z99(c, t0):
     c.popon(t0, [centered(6, "End of Test"), centered(8, "Conformance Suite")])
     c.at(t0 + 3.5)
     c.put(c.EDM())
+
+
+set_stream("basic")

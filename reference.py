@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Devin Heitmueller <devin.heitmueller@gmail.com>
 """Reference slides: what each test card should look like when captions are rendered correctly.
 
-  python reference.py [--format 720p59|480i59|both] [--out DIR] [--zip DIR] [--version-label TEXT]
+  python reference.py [--format 720p59|480i59|both] [--out DIR] [--zip DIR] [--version-label TEXT] [--detailed]
 
 Writes <out>/<format>/slide-NNN-*.png and <out>/<format>/index.html (a self-contained viewer with a
 slide dropdown, Previous/Next buttons and the arrow keys), plus <out>/index.html linking the formats.
@@ -129,7 +129,7 @@ class Decoder:
         mem = self.target
         row = self.cur_row()
         # A transparent space on an empty cell paints no text: it does not turn the displayed roll-up into a paint-on caption,
-        # so a later RU keeps it.  One that overwrites a cell erases what was there.
+        # so a later RU keeps it (card T03.2).  One that overwrites a cell erases what was there.
         paints = not (gap and not mem.grid[row - 1][self.col - 1])
         if mem is self.shown and self.mode != "roll" and paints:
             self.shown_roll = False                        # painted text: no longer only a roll-up caption
@@ -578,8 +578,8 @@ def render_format(fmt_name, out_root, version):
     geo = Geometry(kind, cw, ch)
     outdir = os.path.join(out_root, fmt_name)
     os.makedirs(outdir, exist_ok=True)
-    cards = {c["id"]: c for c in json.load(open(os.path.join(HERE, "cards.json")))["cards"]} \
-        if os.path.exists(os.path.join(HERE, "cards.json")) else {}
+    cards_file = os.path.join(HERE, "cards-detailed.json" if build.detailed_stream() else "cards.json")
+    cards = {c["id"]: c for c in json.load(open(cards_file))["cards"]} if os.path.exists(cards_file) else {}
     slides = []
     n = 0
     for si, seg in enumerate(testplan.SEGMENTS):
@@ -702,11 +702,15 @@ README. Licensed CC BY-SA 4.0.</p>
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", choices=sorted(build.FORMATS) + ["both"], default="both")
-    ap.add_argument("--out", default=os.path.join(HERE, "out", "reference"))
+    ap.add_argument("--out", default=None, help="default out/reference (out/reference-detailed with --detailed)")
     ap.add_argument("--version-label", default=None)
+    ap.add_argument("--detailed", action="store_true", help="the detailed stream (see build.py --detailed)")
     ap.add_argument("--zip", metavar="DIR", default=None, help="also write the release zip into DIR")
     a = ap.parse_args()
-    version = a.version_label or build.git_version()
+    import testplan
+    testplan.set_stream("detailed" if a.detailed else "basic")
+    a.out = a.out or os.path.join(HERE, "out", "reference-detailed" if a.detailed else "reference")
+    version = (a.version_label or build.git_version()) + ("-detailed" if a.detailed else "")
     formats = sorted(build.FORMATS) if a.format == "both" else [a.format]
     for fmt in formats:
         print(f"{fmt}:")
