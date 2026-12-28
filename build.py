@@ -71,6 +71,11 @@ def git_version():
     return label or "unversioned"
 
 
+def detailed_stream():
+    """True when the cards of the detailed stream are the ones selected (testplan.set_stream)."""
+    return any(s.detailed for s in SEGMENTS)
+
+
 def footer():
     return (f"{META['name']} {VERSION[0]}  |  (c) {META['year']} {META['author']}  |  "
             f"{META['license']}  |  creativecommons.org/licenses/by-sa/4.0")
@@ -623,6 +628,8 @@ def write_cards_json(path, starts, total):
         c = dict(id=s.id, title=s.title, group=s.group, start=round(t, 3), duration=s.dur,
                  channels=s.shown or s.chans, refs=[dict(cite=x, level=lv) for x, lv in s.refs],
                  expect=s.expect)
+        if s.detailed:
+            c["detailed"] = True
         if s.variants:
             c["variants"] = {f: {k: ([dict(cite=x, level=lv) for x, lv in v] if k == "refs" else v)
                                  for k, v in o.items()} for f, o in s.variants.items()}
@@ -659,12 +666,38 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 """
 
 
-def write_tests_md(path, starts, total):
+DETAILED_MD = """\
+## The detailed stream
+
+This is the **detailed** stream: every card of the basic stream (same text, same order within its group) plus
+{n} cards in three extra series that the basic stream does not have. The basic cards test one feature each. The
+detailed ones combine them, because the defects found in decoders after they passed the basic cards were in the
+combinations:
+
+* **E01-E12, edge columns.** The codes that fill or move the cursor (mid-row codes, transparent space, indents, Tab
+  Offsets, BS, extended characters, background and foreground attribute codes) at columns 1, 2, 31 and 32, in pop-on,
+  paint-on and roll-up style.
+* **T01-T06, commands in each caption style.** A command (RCL, RDC, RU, EOC, EDM, ENM, DER, BS, CR, a gap painted on an
+  empty row) sent while a pop-on, paint-on or roll-up caption is displayed, or while a caption is loaded and not yet shown.
+* **L01-L06, loss of data and what is loaded.** The C.21 loss of data while a second caption is loaded, a roll-up or
+  painted text is displayed, or a caption flashes, and a second loss before the display is enabled again.
+
+A decoder that passes the basic stream can fail these cards; failing one does not mean it failed a basic card. Use the
+basic stream for a conformance statement, and this one to look for the edge cases the basic cards do not reach. Each
+detailed card also carries machine-checkable expectations (rows and text at stated times); `test_detailed.py` compares them
+with the reference model. A row marked not specified is shown but not checked.
+
+"""
+
+
+def write_tests_md(path, starts, total, detailed=False):
     import testplan
     testplan.apply_format(None)
     with open(path, "w") as m:
-        m.write(f"# {META['name']} - test cards\n\n")
+        m.write(f"# {META['name']} - test cards" + (" (detailed stream)" if detailed else "") + "\n\n")
         m.write(f"By {META['author']}. Licensed {META['license']} ({META['license_url']}).\n\n")
+        if detailed:
+            m.write(DETAILED_MD.format(n=sum(1 for s in SEGMENTS if s.detailed)))
         m.write(f"{len(SEGMENTS)} cards, {ts(total * FPS_D / FPS_N)} long. Two formats are built from the same cards: "
                 "**720p59** (1280x720 progressive, 59.94 fps, 16:9) and **480i59** (720x480 anamorphic interlaced, "
                 "59.94 fields/s, 4:3), each as H.264 (default) or MPEG-2 at 3.5 Mbps CBR with AC-3 (128 kbps) in a 4 Mbps "
@@ -747,6 +780,10 @@ def main():
     ap.add_argument("--scc", action="store_true",
                     help="also write the SCC file of the field 1 caption data (CC1 and CC2) next to the stream; the "
                          "file is the same for every format and codec")
+    ap.add_argument("--detailed", action="store_true",
+                    help="build the detailed stream: the basic cards plus the edge-column, transition and loss-of-data cards "
+                         "(testplan_detailed.py). Writes TESTS-detailed.md and cards-detailed.json instead of TESTS.md and "
+                         "cards.json, and the version label gets a -detailed suffix")
     ap.add_argument("--scc-only", action="store_true",
                     help="write only the SCC file (no video, no ffmpeg, TESTS.md and cards.json are not touched)")
     a = ap.parse_args()
@@ -754,8 +791,9 @@ def main():
     if a.size:
         fmt["canvas"] = tuple(map(int, a.size.split("x")))
     import testplan
+    testplan.set_stream("detailed" if a.detailed else "basic")
     testplan.apply_format(a.format)
-    VERSION[0] = a.version_label or git_version()
+    VERSION[0] = (a.version_label or git_version()) + ("-detailed" if a.detailed else "")
     suffix = "-nodesc" if a.no_caption_descriptor else ""
     safe = re.sub(r"[^A-Za-z0-9._+-]", "_", VERSION[0])
     out = a.out or os.path.join(HERE, "out", f"CEA608-conformance-{safe}-{a.format}-{a.codec}{suffix}.ts")
@@ -807,8 +845,9 @@ def main():
         print("fixed", fix_h264_cc_header(out), "cc_data headers (CTA-708-E Table 2)")
     if not a.no_caption_descriptor:
         print("patched", patch_pmt(out), "PMT packets")
-    write_tests_md(os.path.join(HERE, "TESTS.md"), starts, total)
-    write_cards_json(os.path.join(HERE, "cards.json"), starts, total)
+    tag = "-detailed" if a.detailed else ""
+    write_tests_md(os.path.join(HERE, f"TESTS{tag}.md"), starts, total, a.detailed)
+    write_cards_json(os.path.join(HERE, f"cards{tag}.json"), starts, total)
     print("wrote", out)
 
 

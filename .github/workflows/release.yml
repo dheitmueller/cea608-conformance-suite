@@ -2,8 +2,8 @@
 # Copyright (C) 2026 Devin Heitmueller <devin.heitmueller@gmail.com>
 name: Build and release
 
-# A tag named v* publishes a GitHub Release with both streams (each also as a small MP4), the SCC file and the reference slides (zip), and
-# publishes the same slides to GitHub Pages (always the slides of the latest release).
+# A tag named v* publishes a GitHub Release with the basic and the detailed streams (both formats, each also as a small MP4), the SCC
+# files and the reference slides (zips), and publishes the slides of the basic stream to GitHub Pages (always those of the latest release).
 # "Run workflow" (manual) builds the streams and keeps them as workflow artifacts only.
 on:
   push:
@@ -44,20 +44,33 @@ jobs:
       - name: Build 480i59 (4:3)
         run: python build.py --format 480i59 --mp4
 
+      - name: Build the detailed 720p59 stream
+        run: python build.py --format 720p59 --detailed --mp4
+
+      - name: Build the detailed 480i59 stream
+        run: python build.py --format 480i59 --detailed --mp4
+
       - name: SCC export self-check
         run: python test_scc.py
+
+      - name: The reference model must meet the expectations of the detailed cards
+        run: python test_detailed.py
 
       - name: The annotated screenshot must show the current cards
         run: python screenshot.py --check
 
-      - name: Write the SCC file (field 1 caption data)
-        run: python build.py --scc-only
+      - name: Write the SCC files (field 1 caption data)
+        run: |
+          python build.py --scc-only
+          python build.py --scc-only --detailed
 
-      - name: Build the reference slides (both formats)
-        run: python reference.py --out out/reference --zip release
+      - name: Build the reference slides (both formats, basic and detailed)
+        run: |
+          python reference.py --out out/reference --zip release
+          python reference.py --detailed --out out/reference-detailed --zip release
 
-      - name: TESTS.md must match the committed copy
-        run: git diff --exit-code -- TESTS.md
+      - name: TESTS.md and TESTS-detailed.md must match the committed copies
+        run: git diff --exit-code -- TESTS.md TESTS-detailed.md
 
       - name: Assemble the release package
         # What a user of the streams needs, nothing about how they were made:
@@ -68,9 +81,10 @@ jobs:
           cp out/*.mp4 release/
           cp out/*.scc release/
           cp TESTS.md release/TESTS.md
+          cp TESTS-detailed.md release/TESTS-detailed.md
           cp LICENSES/CC-BY-SA-4.0.txt release/LICENSE-CC-BY-SA-4.0.txt
           cd release
-          sha256sum *.ts *.mp4 *.scc *-reference.zip TESTS.md LICENSE-CC-BY-SA-4.0.txt > SHA256SUMS
+          sha256sum *.ts *.mp4 *.scc *-reference.zip TESTS.md TESTS-detailed.md LICENSE-CC-BY-SA-4.0.txt > SHA256SUMS
           ls -l
           cat SHA256SUMS
 
@@ -102,8 +116,9 @@ jobs:
           - *-h264.mp4 : the same two streams as small constant-quality MP4 files (about a tenth of the size); the captions are in the H.264 SEI only
           - *-field1.scc : the field 1 caption data (CC1 and CC2) as an SCC file with drop-frame timecode, for tools that read SCC; field 2 (CC3, CC4) cannot be carried in SCC
           - *-reference.zip : unzip, open reference/index.html; slides showing what each card should look like
+          - the same files with *-detailed* in the name: the detailed stream, which has every card of the basic stream plus cards for edge cases the basic cards do not reach (TESTS-detailed.md)
 
-          TESTS.md describes every test card. The streams and TESTS.md are licensed CC BY-SA 4.0 (LICENSE-CC-BY-SA-4.0.txt). SHA256SUMS lists checksums."
+          TESTS.md describes every test card of the basic stream. The streams and TESTS.md are licensed CC BY-SA 4.0 (LICENSE-CC-BY-SA-4.0.txt). SHA256SUMS lists checksums."
 
   pages:
     # Publishes the slides of the release just built; a manual run does not touch the site.

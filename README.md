@@ -27,6 +27,27 @@ positioning code, a caption style, a memory command, a signal-loss condition ...
 The streams are published as assets of each [GitHub release](https://github.com/dheitmueller/cea608-conformance-suite/releases) (download the `.ts` files, or the `.mp4` files where provided, from the latest one). The full list of test cards, with
 the purpose of each, is in [TESTS.md](TESTS.md).
 
+## The detailed stream
+
+Besides the basic streams there is a **detailed** pair (also 720p59 and 480i59, about four minutes longer, 24 more cards).
+It contains every card of the basic stream and adds three series that the basic stream does not have:
+
+* **E01-E12, edge columns**: the codes that move or fill the cursor (mid-row codes, transparent space, indents, Tab Offsets,
+  BS, extended characters, background and foreground attribute codes) at columns 1, 2, 31 and 32, in pop-on, paint-on and
+  roll-up style;
+* **T01-T06, commands in each caption style**: a command sent while a pop-on, paint-on or roll-up caption is displayed, or
+  while a caption is loaded and not yet shown (RCL, RDC, RU, EOC, EDM, ENM, DER, BS, CR, a gap painted on an empty row);
+* **L01-L06, loss of data and what is loaded**: the C.21 loss of data while a second caption is loaded, a roll-up or
+  painted text is displayed, or a caption flashes, and a second loss before the display is enabled again.
+
+The basic cards test one feature each; the detailed cards combine them, because that is where the defects were that remained
+in decoders after they had passed the basic cards. The detailed stream is meant to catch edge cases the basic streams do not
+reach. A decoder that passes the basic stream can fail the detailed one, and that is not a failure of a basic card: use the
+basic stream for a conformance statement and the detailed stream to look for edge cases. The cards are listed in
+[TESTS-detailed.md](TESTS-detailed.md). Each of them also carries what the caption rows must hold at stated times, which
+`test_detailed.py` compares with the reference model. The detailed streams and their reference slides are released
+alongside the basic ones (the file names carry `-detailed`).
+
 ## Reference slides
 
 The slides for the latest release can be viewed online at https://dheitmueller.github.io/cea608-conformance-suite/ (no download needed). Each release also has a `-reference.zip` with the same files for offline use (unzip it and open `index.html`).

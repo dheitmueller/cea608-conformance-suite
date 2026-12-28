@@ -13,10 +13,13 @@ If you want to send changes back, make a release or label a derivative stream, s
 | `cea608.py` | The CEA-608 encoder: byte pairs, parity, control codes, character tables, scheduling helpers |
 | `build.py` | Renders the picture, encodes the video, injects the captions, muxes and patches the PMT; also writes `TESTS.md` and `cards.json` (see below) |
 | `reference.py` | Reference slides: replays the stream's caption pairs through a small CEA-608 decoder model written from CTA-608-E and draws what each card should look like, plus an HTML viewer (`python reference.py`, about 10 s, no ffmpeg needed). Output goes to `out/reference/` (git-ignored); `--zip DIR` makes the release zip |
+| `testplan_detailed.py` | The cards of the **detailed** stream (edge columns E01-E12, transitions T01-T06, loss of data L01-L06); loaded by `testplan.py`, selected with `build.py --detailed` (see "The detailed stream") |
+| `test_detailed.py` | Replays the detailed stream through the reference model and compares each card's `checks` (rows and text at stated times, written from the standard) with it (`python test_detailed.py [-v] [CARD ...]`) |
 | `scc.py` | SCC export: the field 1 pairs of a build as an SCC file (drop-frame timecode); plain Python, no dependencies (`build.py --scc`, `--scc-only`) |
 | `test_scc.py` | Checks the SCC export: the timecodes, that the file carries exactly the stream's field 1 pairs, and the parity (`python test_scc.py`) |
 | `test_reference.py` | Checks that decoder model against the generator's own intended layout for the static pop-on cards (`python test_reference.py`); run it after changing `reference.py` or a card |
 | `TESTS.md` | Generated at every build from `testplan.py` (covering both formats). **Committed**, because the README links to it and it is browsable on GitHub: commit the regenerated copy with any change to the plan; the release workflow fails if it is stale |
+| `TESTS-detailed.md` | The same for the detailed stream (written by `build.py --detailed`). **Committed** for the same reason |
 | `cards.json` | Machine-readable card list (ids, start times, durations, channels, references, expected results, per-format variants), generated at every build. **Not committed** (git-ignored); the validation tooling reads it after a build |
 | `screenshot.py` | Generates the annotated screenshot of the README from the build: the frame of a card (G02) drawn by the same code as the video, with the nine numbered callouts placed from the layout; `--check` tells whether the committed image shows the current cards (`python screenshot.py`, `python screenshot.py --check`) |
 | `images/test-pattern-720p59.png` | The annotated screenshot used in the README (a frame from card G02, callouts added), made by `screenshot.py`. It has the card, the test number and the text of the banner it was made from in a PNG text chunk. **Committed**: regenerate it and commit it after changing the cards or the layout of the frame (the release workflow runs `--check`) |
@@ -49,6 +52,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `--out FILE` | output path (default `out/CEA608-conformance-<version>-<format>-<codec>.ts`) |
 | `--no-caption-descriptor` | leave the ATSC `caption_service_descriptor` out of the PMT (checks that a decoder still offers CC1-CC4, CEA-CEB-10-A 23.2.2) |
 | `--version-label TEXT` | override the burned-in version label |
+| `--detailed` | build the **detailed** stream: the basic cards plus those of `testplan_detailed.py`. Writes `TESTS-detailed.md` and `cards-detailed.json` instead of `TESTS.md` and `cards.json`, and the version label (burned in, and in the file names) gets a `-detailed` suffix. The basic stream is byte-for-byte what it was without the option |
 | `--scc` | also write the SCC file of the field 1 caption data (`CEA608-conformance-<version>-field1.scc`) next to the `.ts`; the same file for every format and codec |
 | `--scc-only` | write only the SCC file: no video is rendered, ffmpeg is not needed, and `TESTS.md` and `cards.json` are not touched (the release workflow uses this once) |
 | `--mp4` | also write a small constant-quality (CRF 21) H.264 + AAC `.mp4` next to the `.ts` (H.264 only). The captions stay in the H.264 SEI (no `c608`/`c708` track, no PMT descriptor); see "The MP4 version" in the README |
@@ -170,6 +174,29 @@ def p01(c, t0):                                                            # c: 
 * Keep at most **four rows per caption** (the FCC minimum, C.5/C.6) unless the card is explicitly testing that
   limit, and leave enough time before a card for the *next* pop-on to load.
 * Rebuild and commit the regenerated `TESTS.md` with your change (`cards.json` is generated but not committed).
+
+## The detailed stream
+
+`testplan.py` defines the cards of both streams in one list (`ALL_SEGMENTS`) and `testplan.set_stream("basic" | "detailed")`
+selects the ones a build uses; the cards of `testplan_detailed.py` are marked `detailed` and go before the last card (Z99).
+`build.py --detailed` and `reference.py --detailed` select the detailed stream, everything else (`test_scc.py`,
+`test_reference.py`, `screenshot.py`) uses the basic one. To build both streams:
+
+```bash
+.venv/bin/python build.py --format 720p59 && .venv/bin/python build.py --format 720p59 --detailed
+.venv/bin/python build.py --format 480i59 && .venv/bin/python build.py --format 480i59 --detailed
+.venv/bin/python reference.py && .venv/bin/python reference.py --detailed        # out/reference, out/reference-detailed
+.venv/bin/python test_detailed.py                                                # the reference model against the detailed cards
+```
+
+A detailed card is written like any other (see "Adding or changing a test card"), with one addition: `checks=[(seconds,
+rows), ...]` in `@seg(...)`. `seconds` is counted from the start of the card and `rows` is `{row: [(column, text[,
+attributes])]}`, the text each caption row must hold then; a row that is not listed must be empty, and a row set to `None` is
+shown but not checked (use it where the standard does not say). The expectations come from the standard, not from the model:
+`test_detailed.py` replays the stream through `reference.py` and compares, so a card whose check fails shows a defect of the
+model or of the card, and the standard decides which. Put a long explanation in the card's purpose (it goes into
+`TESTS-detailed.md`): the banner burned into the picture has room for about 250 characters of detail and expectation together.
+Rebuild and commit `TESTS-detailed.md` with any change to `testplan_detailed.py`.
 
 ## Checking a build
 

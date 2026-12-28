@@ -30,8 +30,9 @@ code is), and that the documents and streams generated from your changes may be 
 Build and test instructions, and how to add or change test cards, are in [DEVELOPING.md](DEVELOPING.md).
 Before opening a pull request:
 
-* rebuild and commit the regenerated `TESTS.md` with any change to `testplan.py` (the release
-  workflow refuses to publish if they are out of date),
+* rebuild and commit the regenerated `TESTS.md` with any change to `testplan.py`, and `TESTS-detailed.md` (from
+  `build.py --detailed`) with any change to `testplan_detailed.py` (the release workflow refuses to publish if they are
+  out of date), and run `python test_detailed.py`,
 * check that the decoded captions still match what each card says (see "Checking a build" in DEVELOPING.md),
 * describe what changed and, for a changed expectation, cite the specification section and page.
 
@@ -57,11 +58,12 @@ git tag v1.1
 git push origin v1.1          # the tag push starts the workflow
 ```
 
-The workflow checks out the tag, installs ffmpeg and Python, builds **both formats** (H.264, each also as a small MP4) and the reference slides so the picture
-carries the tag, checks that `TESTS.md` matches the committed copy, and creates a GitHub
-Release named after the tag. The release contains only what a user of the streams needs: the two `.ts`
-files, the two `.mp4` files, the `-field1.scc` file, `CEA608-conformance-<tag>-reference.zip` (the reference slides, built by `reference.py`),
-`TESTS.md`, `LICENSE-CC-BY-SA-4.0.txt` (the license of the streams and documentation) and `SHA256SUMS`.
+The workflow checks out the tag, installs ffmpeg and Python, builds **both formats** (H.264, each also as a small MP4) of the basic and of the detailed stream, and the reference slides of both, so the picture
+carries the tag, checks that `TESTS.md` and `TESTS-detailed.md` match the committed copies, and creates a GitHub
+Release named after the tag. The release contains only what a user of the streams needs: the four `.ts`
+files (basic and detailed), the four `.mp4` files, the `-field1.scc` files, `CEA608-conformance-<tag>-reference.zip` and
+`CEA608-conformance-<tag>-detailed-reference.zip` (the reference slides, built by `reference.py`),
+`TESTS.md`, `TESTS-detailed.md`, `LICENSE-CC-BY-SA-4.0.txt` (the license of the streams and documentation) and `SHA256SUMS`.
 
 The same slides are published to GitHub Pages by a second job in the workflow, so the site always shows the latest
 release. This needs two one-time repository settings: Settings > Pages > Build and deployment > Source: **GitHub Actions**,
