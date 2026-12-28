@@ -312,14 +312,14 @@ CELLS = {
            "a CR does nothing while a pop-on caption is loaded: the next character follows the text"),
 }
 BRIEF = {
-    "P1": "RCL load hidden, EOC shows NEW, EOC restores paint", "P2": "RU2 erases the paint, NEW on row 15",
-    "P3": "ENM keeps the display, EOC blanks it", "P4": "DER row 8, row 9 stays", "P5": "BS: row 9 reads 'PAINT '",
-    "P6": "CR ignored: PAINT BX", "P7": "gap on row 11, rest unchanged",
-    "R1": "gap on row 11, RU3 keeps the roll-up (THREE joins)", "R2": "load, ENM, EOC: roll-up stays, then blank",
-    "R3": "BS: ROLL TW", "R4": "DER from col 5: ROLL, then ROLLX",
-    "N1": "DER on the loaded row, EOC blanks", "N2": "BS on the loaded row, EOC shows NEX", "N3": "EDM blanks, EOC shows NEXT",
-    "N4": "RDC adds NEW, EOC shows NEXT only", "N5": "RU2 blanks, RCL+EOC blank", "N6": "EOC shows NEXT, EOC restores POP-ON",
-    "N7": "CR ignored: NEXTX at the EOC",
+    "P1": "RCL load hidden, EOC NEW, EOC paint", "P2": "RU2 erases paint, NEW row 15",
+    "P3": "ENM keeps, EOC blanks", "P4": "DER row 8, row 9 stays", "P5": "BS: row 9 'PAINT '",
+    "P6": "CR ignored: PAINT BX", "P7": "gap on row 11 only",
+    "R1": "gap row 11, RU3 keeps roll (THREE joins)", "R2": "load, ENM, EOC: roll stays, then blank",
+    "R3": "BS: ROLL TW", "R4": "DER col 5: ROLL, then ROLLX",
+    "N1": "DER loaded row, EOC blanks", "N2": "BS loaded row, EOC NEX", "N3": "EDM blanks, EOC NEXT",
+    "N4": "RDC adds NEW, EOC NEXT only", "N5": "RU2 blanks, RCL+EOC blank", "N6": "EOC NEXT, EOC POP-ON",
+    "N7": "CR ignored: EOC NEXTX",
 }
 CARDS_T = [
     ("T01", ["P1", "P2", "P3"]), ("T02", ["P4", "P5", "P6"]), ("T03", ["P7", "R1", "R2"]),
@@ -335,7 +335,7 @@ def transition_card(card, ids):
         name, state, steps, chk, what = CELLS[cid]
         s = 0.3 + k * CELL
         checks += [(s + dt, rows) for dt, rows in chk]
-        parts.append((f"{label} (+{s:.1f} s) {BRIEF[cid]}", f"{label} (+{s:.1f} s, {name}): {what}"))
+        parts.append((f"+{s:.1f} s {BRIEF[cid]}", f"{label} (+{s:.1f} s, {name}): {what}"))
 
     def fn(c, t0):
         for k, cid in enumerate(ids):

@@ -1516,7 +1516,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T01.1 (+0.3 s) RCL load hidden, EOC shows NEW, EOC restores paint | T01.2 (+4.9 s) RU2 erases the paint, NEW on row 15 | T01.3 (+9.5 s) ENM keeps the display, EOC blanks it
+**Expected.** +0.3 s RCL load hidden, EOC NEW, EOC paint | +4.9 s RU2 erases paint, NEW row 15 | +9.5 s ENM keeps, EOC blanks
 
 **References.**
 
@@ -1533,7 +1533,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T02.1 (+0.3 s) DER row 8, row 9 stays | T02.2 (+4.9 s) BS: row 9 reads 'PAINT ' | T02.3 (+9.5 s) CR ignored: PAINT BX
+**Expected.** +0.3 s DER row 8, row 9 stays | +4.9 s BS: row 9 'PAINT ' | +9.5 s CR ignored: PAINT BX
 
 **References.**
 
@@ -1550,7 +1550,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T03.1 (+0.3 s) gap on row 11, rest unchanged | T03.2 (+4.9 s) gap on row 11, RU3 keeps the roll-up (THREE joins) | T03.3 (+9.5 s) load, ENM, EOC: roll-up stays, then blank
+**Expected.** +0.3 s gap on row 11 only | +4.9 s gap row 11, RU3 keeps roll (THREE joins) | +9.5 s load, ENM, EOC: roll stays, then blank
 
 **References.**
 
@@ -1567,7 +1567,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T04.1 (+0.3 s) BS: ROLL TW | T04.2 (+4.9 s) DER from col 5: ROLL, then ROLLX | T04.3 (+9.5 s) DER on the loaded row, EOC blanks
+**Expected.** +0.3 s BS: ROLL TW | +4.9 s DER col 5: ROLL, then ROLLX | +9.5 s DER loaded row, EOC blanks
 
 **References.**
 
@@ -1584,7 +1584,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T05.1 (+0.3 s) BS on the loaded row, EOC shows NEX | T05.2 (+4.9 s) EDM blanks, EOC shows NEXT | T05.3 (+9.5 s) RDC adds NEW, EOC shows NEXT only
+**Expected.** +0.3 s BS loaded row, EOC NEX | +4.9 s EDM blanks, EOC NEXT | +9.5 s RDC adds NEW, EOC NEXT only
 
 **References.**
 
@@ -1601,7 +1601,7 @@ Citations use **printed** page numbers (not PDF page numbers). A card with two l
 
 **Test.** three transitions of 4.6 s each.
 
-**Expected.** T06.1 (+0.3 s) RU2 blanks, RCL+EOC blank | T06.2 (+4.9 s) EOC shows NEXT, EOC restores POP-ON | T06.3 (+9.5 s) CR ignored: NEXTX at the EOC
+**Expected.** +0.3 s RU2 blanks, RCL+EOC blank | +4.9 s EOC NEXT, EOC POP-ON | +9.5 s CR ignored: EOC NEXTX
 
 **References.**
 
