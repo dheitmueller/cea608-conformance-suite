@@ -59,6 +59,9 @@ Treat every local change to this suite as something the author still has to send
 * Commits are authored by the repository owner through the repository's own local git config: check
   `git log -1 --format='%an <%ae>'` and leave the configuration alone. Do not add `Co-Authored-By`,
   "Generated with ..." or similar lines unless the author says so.
+* Keep the history of `main` linear. Before handing over a push command, fetch and rebase your branch onto the current
+  `origin/main`, then check `git log --graph`. Integrate by fast-forward (push to `main`, or "Rebase and merge" on a pull
+  request), not with a merge commit. Do not rewrite history that is already on `origin/main` unless the author asks.
 * Version labels of the form `vMAJOR.MINOR` are reserved for official releases. If you build a stream for your own
   purposes, label it as yours (see CONTRIBUTING.md).
 * The streams are large and `out/` is git-ignored. Do not commit generated streams.
